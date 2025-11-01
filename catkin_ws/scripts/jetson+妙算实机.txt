@@ -1,0 +1,27 @@
+首先将vio和ela都变成关于d435i的
+然后现在是妙算为主节点
+妙算上先通过lsusb查看无线网卡的端口号然后运行下面的语句启动网卡
+sudo usb_modeswitch -KW -v 0bda -p 1a2b
+
+ssh dji@dji-MANIFOLD-2-C
+roslaunch realsense2_camera rs_camera_ceshi.launch
+
+roslaunch mavros px4.launch fcu_url:=serial:///dev/ttyTHS0:921600 gcs_url:=udp-b://@
+
+source cv_bridge_ws/devel/setup.bash
+python3 ~/ultralytics-main/Elastic_Tracker_ros_640x480.py
+
+ssh dji@dji-MANIFOLD-2-C
+rosrun vins vins_node ~/b_catkin_ws/src/VINS-Fusion/config/realsense_d435i/realsense_stereo_imu_config.yaml
+
+roslaunch vins vins_rviz.launch
+python2 ~/catkin_ws/scripts/vins_transfer.py
+python2 ~/catkin_ws/scripts/multirotor_communication.py iris 0 
+python2 ~/catkin_ws/scripts/multirotor_keyboard_control.py iris 1 vel
+
+ssh dji@dji-MANIFOLD-2-C
+roslaunch planning fence_tracking.launch
+
+roslaunch mapping rviz sim.launch
+
+~/catkin_ws/scripts/pub_triger.sh

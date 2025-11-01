@@ -1,0 +1,31 @@
+开机，然后先按回车启动阿木，开启热点，然后键盘按到妙算，依次按delete，esc，回车
+然后nomachine链接妙算
+妙算 
+先执行 realsense-viewer 关闭红外，室外可能不关也行
+roslaunch realsense2_camera rs_camera_ceshi.launch
+阿木 
+roslaunch mavros px4.launch fcu_url:=serial:///dev/ttyTHS0:921600 gcs_url:=udp-b://@
+source cv_bridge_ws/devel/setup.bash
+python3 ~/ultralytics-main/Elastic_Tracker_ros_640x480.py
+妙算
+source b_catkin_ws/devel/setup.bash
+rosrun vins vins_node ~/b_catkin_ws/src/VINS-Fusion/config/realsense_d435i/realsense_stereo_imu_config.yaml
+可选，查看slam定位跑飞没，ela的rviz也能看其实，减少不必要开销，可以看一下手动移动无人机位置，没问题就关了
+roslaunch vins vins_rviz.launch
+python ~/b_catkin_ws/scripts/vins_2_ela_odom.py
+阿木
+python2 ~/catkin_ws/scripts/vins_transfer.py
+python2 ~/catkin_ws/scripts/multirotor_communication.py iris 0 
+python2 ~/catkin_ws/scripts/multirotor_keyboard_control.py iris 1 vel
+妙算
+roslaunch planning fence_tracking.launch
+阿木
+rviz -d catkin_ws/scripts/rviz_sim.rviz
+执行完毕后，查看定位和识别围栏是否准确，如果准确就起飞无人机到合适位置悬停
+光标锁定妙算的fence_tracking窗口，如果有紧急情况可以强制悬停
+现在只能无人机在围栏的左侧飞，确认一切都没问题之后执行起飞指令
+~/catkin_ws/scripts/pub_triger.sh
+查看rviz轨迹是否正确，如果出现问题
+打开妙算的远程，然后ctrl+c停止ela的程序紧急悬停
+
+

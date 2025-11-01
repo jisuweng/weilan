@@ -1,0 +1,5 @@
+#用来将图像和对应里程计传输给语义分割网络
+sensor_msgs/Image fence_image  # 传输围栏图像
+geometry_msgs/Pose pose   # 用于位姿传输
+---
+bool success # 用于等待yolo处理完毕

@@ -1,0 +1,11 @@
+roslaunch realsense2_camera rs_camera_ceshi.launch
+roslaunch mavros px4.launch fcu_url:=serial:///dev/ttyTHS0:921600 gcs_url:=udp-b://@
+source cv_bridge_ws/devel/setup.bash
+python3 ~/ultralytics-main/ros_predict640x480.py
+bash ~/catkin_ws/scripts/xtdrone_run_vio.sh
+python2 ~/catkin_ws/scripts/vins_transfer.py
+python2 ~/catkin_ws/scripts/multirotor_communication.py iris 0 
+python2 ~/catkin_ws/scripts/multirotor_keyboard_control.py iris 1 vel
+rviz -d ~/catkin_ws/scripts/ego_rviz.rviz
+roslaunch ego_planner single_uav.launch 
+rostopic pub /my_startup std_msgs/Empty "{}" -1
